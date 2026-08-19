@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d6ea8" />
+    <meta
+      name="description"
+      content="Chart plotter para a barra e o porto do Rio Grande (RS): rotas, waypoints, alarmes e sinalização náutica."
+    />
+    <title>Chart Plotter — Rio Grande</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="chart"></canvas>
+
+      <div class="topbar">
+        <div class="brand">
+          <strong><span class="full">Chart Plotter — Rio Grande</span><span class="short">Rio Grande</span></strong>
+          <span id="chart-source">Esboço — não é carta oficial</span>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn" id="btn-palette" title="Dia / crepúsculo / noite">☀︎ Dia</button>
+        <button class="btn" id="btn-layers">Camadas</button>
+        <button class="btn" id="btn-routes">Rotas</button>
+        <button class="btn" id="btn-settings">Ajustes</button>
+      </div>
+
+      <div class="tools">
+        <button class="btn" id="btn-center" title="Centrar no barco (C)">◎</button>
+        <button class="btn" id="btn-orient" title="Norte / rumo acima (O)">N↑</button>
+        <button class="btn" id="btn-zoom-in" title="Aproximar">＋</button>
+        <button class="btn" id="btn-zoom-out" title="Afastar">－</button>
+        <button class="btn" id="btn-ruler" title="Régua de marcação e distância (R)">∠</button>
+        <button class="btn" id="btn-addwp" title="Traçar rota (W)">⚑︎</button>
+        <button class="btn" id="btn-anchor" title="Vigia de fundeio (A)">⚓︎</button>
+        <button class="btn danger" id="btn-mob" title="Homem ao mar (M)">MOB</button>
+      </div>
+
+      <div class="readout" id="readout"></div>
+      <div class="alarms" id="alarms"></div>
+      <div class="databar" id="databar"></div>
+
+      <aside class="panel" id="panel" aria-live="polite">
+        <header>
+          <h2 id="panel-title">Painel</h2>
+          <button class="btn ghost" id="panel-close" aria-label="Fechar painel">✕</button>
+        </header>
+        <div class="body" id="panel-body"></div>
+      </aside>
+
+      <div id="card-host"></div>
+    </div>
+
+    <div class="backdrop" id="disclaimer" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+        <h1 id="disclaimer-title">Antes de usar</h1>
+        <div class="warnbox">
+          <strong>Este aplicativo não é auxílio à navegação.</strong> A carta que
+          vem embutida é um <strong>esboço georreferenciado</strong> da barra e do
+          porto do Rio Grande — feito para dar contexto ao plotter, não para
+          navegar. Profundidades, sinalização e contornos são aproximados.
+        </div>
+        <h2>Para navegar de verdade</h2>
+        <ul>
+          <li>Use as cartas náuticas oficiais da DHN/CHM — <b>2101</b> (Porto do Rio Grande, 1:25.000), <b>2110</b> (proximidades, 1:50.000) e <b>2102</b>.</li>
+          <li>Confira a Lista de Faróis e os Avisos aos Navegantes antes de cada saída.</li>
+          <li>Cumpra as normas da Capitania dos Portos do RS (NPCP-CPRS), inclusive praticagem obrigatória.</li>
+          <li>Carregue aqui a carta raster oficial (Camadas → Carta raster) e navegue por cima dela, não pelo esboço.</li>
+        </ul>
+        <h2>O que o app faz bem</h2>
+        <p>
+          Traçar e conferir rotas, medir rumo e distância, acompanhar posição por
+          GPS, gravar derrota, exportar GPX e disparar alarmes de fora-de-derrota,
+          chegada e fundeio.
+        </p>
+        <div class="actions">
+          <button class="btn" id="disclaimer-help">Como carregar a carta oficial</button>
+          <button class="btn on" id="disclaimer-ok">Entendi, continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
