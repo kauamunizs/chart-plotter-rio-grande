@@ -22,7 +22,6 @@ Projeto próprio, com `package.json` próprio. Em produção não carrega
 dependência nenhuma: é canvas 2D em módulos ES. O Vite existe só para o build.
 
 ```bash
-cd chart-plotter
 npm install
 npm run dev      # servidor de desenvolvimento, em http://localhost:5173
 npm run build    # gera dist/, publicável em qualquer host estático
@@ -32,7 +31,7 @@ npm run lint
 Sem instalar nada:
 
 ```bash
-python3 -m http.server 5599 --directory chart-plotter
+python3 -m http.server 5599
 ```
 
 Abrir direto pelo `file://` não funciona — módulos ES exigem um servidor.
@@ -41,12 +40,12 @@ o service worker (que só existe no build) não aparecem — o resto roda igual.
 
 ## Publicar
 
-É um projeto separado, com deploy separado — não compartilha build, domínio nem
+Repositório próprio, deploy próprio — não compartilha build, domínio nem
 service worker com nada.
 
-No Vercel: **Root Directory** `chart-plotter`, e é só. O Vite é detectado
-sozinho (`npm run build` → `dist`) e o `vercel.json` daqui aplica os cabeçalhos
-que o app precisa:
+No Vercel: importar o repositório e pronto. O Vite é detectado sozinho
+(`npm run build` → `dist`) e o `vercel.json` aplica os cabeçalhos que o app
+precisa:
 
 - `Permissions-Policy: geolocation=(self)` — sem isso o navegador bloqueia o
   GPS, e plotter sem posição não serve para nada.

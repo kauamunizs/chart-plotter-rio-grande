@@ -1,0 +1,12 @@
+node_modules
+dist
+
+# Vercel
+.vercel
+
+# Sistema e editor
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+*.log
