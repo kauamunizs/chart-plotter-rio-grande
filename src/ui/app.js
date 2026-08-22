@@ -155,8 +155,12 @@ export class App {
       drawGeoJson(ctx, viewport, palette, this.store.geojson)
     }
 
+    const ui = this.medirInterface()
+
     if (s.showGraticule) drawGraticule(ctx, viewport, palette)
-    if (s.showPlaces && !s.layers.osm) drawPlaces(ctx, viewport, palette, PLACES)
+    if (s.showPlaces && !s.layers.osm) {
+      drawPlaces(ctx, viewport, palette, PLACES, ui.obstaculos)
+    }
 
     drawAtons(ctx, viewport, palette, ATONS, {
       time: now / 1000,
@@ -187,12 +191,53 @@ export class App {
     drawMob(ctx, viewport, palette, this.store.mob)
     drawCursor(ctx, viewport, palette, this.cursor)
 
-    drawScaleBar(ctx, viewport, palette)
+    drawScaleBar(ctx, viewport, palette, ui.rodape)
     drawNorthArrow(ctx, viewport, palette)
-    if (!s.layers.osm) drawWatermark(ctx, viewport, palette, 'BASE DE REFERÊNCIA — NÃO É CARTA NÁUTICA')
+    if (!s.layers.osm) {
+      drawWatermark(
+        ctx,
+        viewport,
+        palette,
+        'BASE DE REFERÊNCIA — NÃO É CARTA NÁUTICA',
+        ui.rodape,
+      )
+    }
 
     this.renderDataBar()
     this.renderReadout()
+  }
+
+  /**
+   * Onde a interface fica por cima da carta, em pixels de CSS — a mesma
+   * unidade do viewport. A barra de dados muda de altura conforme a largura
+   * da tela, e o painel entra e sai, então isto é medido a cada desenho em
+   * vez de fixado; é uma leitura de layout por quadro, sobre meia dúzia de
+   * elementos.
+   *
+   * `obstaculos` são as caixas que engolem topônimo; `rodape` é o espaço que
+   * a barra de escala e o carimbo têm de evitar embaixo e à esquerda.
+   */
+  medirInterface() {
+    const { height } = this.viewport
+    const caixas = {}
+    const obstaculos = []
+    for (const seletor of ['.topbar', '.tools', '.databar', '.readout', '.alarms', '.panel']) {
+      const el = this.root.querySelector(seletor)
+      if (!el || el.hidden) continue
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      caixas[seletor] = r
+      obstaculos.push({ x0: r.left - 6, y0: r.top - 6, x1: r.right + 6, y1: r.bottom + 6 })
+    }
+
+    const barra = caixas['.databar']
+    const bottom = barra ? Math.max(0, height - barra.top) : 74
+    // A coluna de ferramentas só empurra a escala quando desce até a linha
+    // dela — no computador ela fica no meio da tela e não atrapalha.
+    const ferramentas = caixas['.tools']
+    const alcanca = ferramentas && ferramentas.bottom > height - bottom - 44
+
+    return { obstaculos, rodape: { bottom, left: alcanca ? ferramentas.right + 10 : 16 } }
   }
 
   updateOrientation() {

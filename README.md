@@ -34,6 +34,54 @@ python3 -m http.server 5599 --directory chart-plotter
 ```
 
 Abrir direto pelo `file://` não funciona — módulos ES exigem um servidor.
+Servindo a pasta crua assim, o manifesto e os ícones (que ficam em `public/`) e
+o service worker (que só existe no build) não aparecem — o resto roda igual.
+
+## No ar
+
+**https://ozne.vercel.app/carta/**
+
+Vai junto com o deploy do Ozne, mas é outro app: rota própria, service worker
+próprio, cabeçalhos próprios. O `npm run build` da raiz chama `carta:build`,
+que gera `dist/carta` com `--base=/carta/` — assim `/carta` e `/carta/` abrem
+igual, sem depender de redirecionamento.
+
+O que o `vercel.json` da raiz garante para `/carta`:
+
+- `Permissions-Policy: geolocation=(self)` — sem isso o navegador bloqueia o
+  GPS, e um plotter sem posição não serve para nada. O resto do site continua
+  com a geolocalização desligada.
+- `Content-Security-Policy` que libera `tile.openstreetmap.org` e
+  `tiles.openseamap.org` (em `img-src` para a página e em `connect-src` para o
+  service worker), além de `blob:` para a carta raster que você carrega do seu
+  próprio aparelho. Nada mais é liberado.
+- A rota fica fora do *catch-all* que manda todo o resto para o `index.html` do
+  Ozne, e o service worker do Ozne ignora `/carta` (`navigateFallbackDenylist`).
+
+### Funciona sem rede
+
+O app inteiro tem menos de 60 kB comprimidos e é guardado na primeira visita
+por `tools/service-worker.js` — que também guarda os quadros do mosaico
+conforme você navega. Carregue a área no cais, com wi-fi, e ela continua
+desenhando no mar. Dá para instalar na tela de início (Android e iPhone) pelo
+`manifest.webmanifest`.
+
+Versão nova só entra quando o app é fechado e aberto de novo: trocar os
+arquivos debaixo de uma navegação em andamento seria pior que ficar um dia
+atrasado.
+
+### Publicar em outro lugar
+
+`npm run chart:build` gera `chart-plotter/dist` com caminhos relativos — serve
+em qualquer host estático, em qualquer subpasta. Se for para um domínio só
+dele, repita ali os dois cabeçalhos acima; sem eles o GPS e os mosaicos não
+funcionam.
+
+### Ícones e cartão de link
+
+`public/icone.svg` é a marca; os PNGs (`icone-192`, `icone-512`,
+`icone-maskable-512`, `apple-touch-icon`) e o `og.png` do cartão de link são
+renderizações dele.
 
 ## O que ele faz
 
@@ -147,7 +195,8 @@ src/
   nav/      rotas, cálculos de navegação, alarmes, GPS e simulador
   io/       GPX e GeoJSON
   ui/       montagem do app e painéis
-tools/      geração da linha de costa a partir do GSHHS
+tools/      geração da linha de costa (GSHHS) e modelo do service worker
+public/     manifesto, ícones e cartão de link
 ```
 
 Sem framework e sem dependências — o desenho todo é canvas 2D.

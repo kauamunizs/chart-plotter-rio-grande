@@ -1,0 +1,21 @@
+{
+  "name": "Chart Plotter — Rio Grande",
+  "short_name": "Plotter RG",
+  "description": "Rotas, marcação, distância e alarmes na barra e no porto do Rio Grande (RS). Base de referência — não é carta náutica.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "chart-plotter-rio-grande",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d3b56",
+  "theme_color": "#0d6ea8",
+  "categories": ["navigation", "travel", "utilities"],
+  "icons": [
+    { "src": "./icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

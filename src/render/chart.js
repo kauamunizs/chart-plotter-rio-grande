@@ -6,18 +6,6 @@
 import { depthColor, isUnsafe } from './palette.js'
 import { formatLat, formatLon } from '../core/geo.js'
 
-/** Converte um anel GeoJSON ([lon, lat]) em caminho de tela. */
-function ringPath(ctx, viewport, ring) {
-  ctx.beginPath()
-  for (let i = 0; i < ring.length; i++) {
-    const [lon, lat] = ring[i]
-    const s = viewport.toScreen({ lat, lon })
-    if (i === 0) ctx.moveTo(s.x, s.y)
-    else ctx.lineTo(s.x, s.y)
-  }
-  ctx.closePath()
-}
-
 function linePath(ctx, viewport, coords) {
   ctx.beginPath()
   for (let i = 0; i < coords.length; i++) {
@@ -254,7 +242,14 @@ function anchorGlyph(ctx, viewport, feature, palette) {
 
 const LABEL_ZOOM = { 1: 8.5, 2: 10, 3: 11.5, 4: 13 }
 
-export function drawPlaces(ctx, viewport, palette, places) {
+/**
+ * Topônimo que cai debaixo de um controle é topônimo ilegível: some com ele,
+ * como faz qualquer carta ao resolver conflito de rótulo.
+ *
+ * @param {{x0:number,y0:number,x1:number,y1:number}[]} obstacles Retângulos
+ *   da tela, em pixels de CSS, ocupados pela interface.
+ */
+export function drawPlaces(ctx, viewport, palette, places, obstacles = []) {
   const bounds = viewport.visibleBounds(40)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -271,12 +266,22 @@ export function drawPlaces(ctx, viewport, palette, places) {
     const size = [0, 15, 13, 11, 10][place.size] || 10
     const spaced = place.size <= 2 ? place.name.split('').join(' ') : place.name
     ctx.font = `${place.size <= 2 ? '600 ' : ''}${size}px ui-sans-serif, system-ui, sans-serif`
+
+    const meia = ctx.measureText(spaced).width / 2 + 3
+    const caixa = { x0: s.x - meia, y0: s.y - size, x1: s.x + meia, y1: s.y + size }
+    if (caixa.x0 < 2 || caixa.x1 > viewport.width - 2) continue
+    if (obstacles.some((o) => sobrepoe(caixa, o))) continue
+
     ctx.lineWidth = 3.5
     ctx.strokeStyle = palette.textHalo
     ctx.strokeText(spaced, s.x, s.y)
     ctx.fillStyle = place.style === 'water' ? palette.textWater : palette.text
     ctx.fillText(spaced, s.x, s.y)
   }
+}
+
+function sobrepoe(a, b) {
+  return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0
 }
 
 /* ------------------------------------------------------------------ *

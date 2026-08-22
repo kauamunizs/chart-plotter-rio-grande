@@ -3,10 +3,16 @@
  * cruz do cursor e o carimbo que lembra que isto não é carta oficial.
  */
 
-export function drawScaleBar(ctx, viewport, palette) {
+/**
+ * @param {{bottom?: number, left?: number}} rodape Espaço, em pixels, que os
+ *   controles ocupam na base e à esquerda da tela — a barra de escala se
+ *   desloca pra não ficar debaixo deles.
+ */
+export function drawScaleBar(ctx, viewport, palette, rodape = {}) {
+  const { bottom = 74, left = 16 } = rodape
   const bar = viewport.scaleBar(150)
-  const x = 16
-  const y = viewport.height - 74
+  const x = left
+  const y = viewport.height - bottom - 16
   const w = Math.max(24, bar.pixels)
 
   ctx.save()
@@ -88,13 +94,16 @@ export function drawCursor(ctx, viewport, palette, cursor) {
 }
 
 /** Carimbo permanente: a carta embutida é um esboço. */
-export function drawWatermark(ctx, viewport, palette, text) {
+export function drawWatermark(ctx, viewport, palette, text, rodape = {}) {
+  const { bottom = 76 } = rodape
   ctx.save()
   ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif'
   ctx.textAlign = 'right'
   ctx.textBaseline = 'bottom'
   const x = viewport.width - 14
-  const y = viewport.height - 76
+  // Em tela estreita não cabem carimbo e escala na mesma linha: sobe um
+  // degrau em vez de escrever um por cima do outro.
+  const y = viewport.height - bottom - (viewport.width < 720 ? 42 : 14)
   ctx.lineWidth = 3
   ctx.strokeStyle = palette.textHalo
   ctx.strokeText(text, x, y)
