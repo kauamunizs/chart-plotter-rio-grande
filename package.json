@@ -1,0 +1,17 @@
+{
+  "name": "chart-plotter-rio-grande",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plotter de carta náutica para a barra e o porto do Rio Grande (RS).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "oxlint src tools"
+  },
+  "devDependencies": {
+    "oxlint": "^1.71.0",
+    "vite": "^8.1.1"
+  }
+}

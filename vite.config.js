@@ -6,14 +6,6 @@ import { defineConfig } from 'vite'
 
 const raiz = dirname(fileURLToPath(import.meta.url))
 
-/** Arquivos de `public/` referenciados pelo `index.html`. */
-const PUBLICOS = [
-  'manifest.webmanifest',
-  'icone.svg',
-  'apple-touch-icon.png',
-  'og.png',
-]
-
 /** Guardados na instalação, mesmo sem falhar se não existirem. */
 const EXTRAS = [
   './manifest.webmanifest',
@@ -29,29 +21,9 @@ const EXTRAS = [
  * do bundle.
  */
 function serviceWorker() {
-  let base = './'
   return {
     name: 'plotter-service-worker',
     apply: 'build',
-    configResolved(config) {
-      base = config.base
-    },
-
-    // O Vite reescreve o `<script>` e o `<link rel=stylesheet>` com a base,
-    // mas deixa como estão os arquivos de `public/`. Com base absoluta eles
-    // precisam da mesma reescrita, senão `/carta` (sem a barra final) vai
-    // procurar o ícone e o manifesto na raiz do domínio.
-    transformIndexHtml: {
-      order: 'post',
-      handler(html) {
-        if (base === './') return html
-        return PUBLICOS.reduce(
-          (acc, nome) => acc.replaceAll(`"./${nome}"`, `"${base}${nome}"`),
-          html,
-        )
-      },
-    },
-
     generateBundle(_opcoes, bundle) {
       const arquivos = Object.keys(bundle)
         .filter((nome) => nome !== 'index.html')
@@ -75,13 +47,8 @@ function serviceWorker() {
   }
 }
 
-// App autônomo: não usa nada do Ozne, roda em qualquer servidor estático.
-// `npm run chart` sobe o servidor de desenvolvimento;
-// `npm run chart:build` gera a pasta `chart-plotter/dist`.
-//
-// `base: './'` deixa o build servível de qualquer pasta. O deploy no Vercel
-// passa `--base=/carta/` pra que a URL sem a barra final (`/carta`) também
-// carregue os arquivos certos.
+// Projeto autônomo, com deploy próprio. `base: './'` deixa o build servível
+// da raiz de um domínio ou de qualquer subpasta, sem reconfigurar nada.
 export default defineConfig({
   root: raiz,
   base: './',

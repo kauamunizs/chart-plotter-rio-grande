@@ -18,18 +18,20 @@ exporta GPX e dispara alarmes de fora-de-derrota, chegada e fundeio.
 
 ## Rodar
 
-Não tem build nem dependência: são módulos ES servidos estaticamente.
+Projeto próprio, com `package.json` próprio. Em produção não carrega
+dependência nenhuma: é canvas 2D em módulos ES. O Vite existe só para o build.
 
 ```bash
-npm run chart          # servidor de desenvolvimento (Vite), em http://localhost:5173
-npm run chart:build    # gera chart-plotter/dist, publicável em qualquer host estático
+cd chart-plotter
+npm install
+npm run dev      # servidor de desenvolvimento, em http://localhost:5173
+npm run build    # gera dist/, publicável em qualquer host estático
+npm run lint
 ```
 
 Sem instalar nada:
 
 ```bash
-npx http-server chart-plotter -p 5599
-# ou
 python3 -m http.server 5599 --directory chart-plotter
 ```
 
@@ -37,26 +39,25 @@ Abrir direto pelo `file://` não funciona — módulos ES exigem um servidor.
 Servindo a pasta crua assim, o manifesto e os ícones (que ficam em `public/`) e
 o service worker (que só existe no build) não aparecem — o resto roda igual.
 
-## No ar
+## Publicar
 
-**https://ozne.vercel.app/carta/**
+É um projeto separado, com deploy separado — não compartilha build, domínio nem
+service worker com nada.
 
-Vai junto com o deploy do Ozne, mas é outro app: rota própria, service worker
-próprio, cabeçalhos próprios. O `npm run build` da raiz chama `carta:build`,
-que gera `dist/carta` com `--base=/carta/` — assim `/carta` e `/carta/` abrem
-igual, sem depender de redirecionamento.
-
-O que o `vercel.json` da raiz garante para `/carta`:
+No Vercel: **Root Directory** `chart-plotter`, e é só. O Vite é detectado
+sozinho (`npm run build` → `dist`) e o `vercel.json` daqui aplica os cabeçalhos
+que o app precisa:
 
 - `Permissions-Policy: geolocation=(self)` — sem isso o navegador bloqueia o
-  GPS, e um plotter sem posição não serve para nada. O resto do site continua
-  com a geolocalização desligada.
-- `Content-Security-Policy` que libera `tile.openstreetmap.org` e
-  `tiles.openseamap.org` (em `img-src` para a página e em `connect-src` para o
-  service worker), além de `blob:` para a carta raster que você carrega do seu
-  próprio aparelho. Nada mais é liberado.
-- A rota fica fora do *catch-all* que manda todo o resto para o `index.html` do
-  Ozne, e o service worker do Ozne ignora `/carta` (`navigateFallbackDenylist`).
+  GPS, e plotter sem posição não serve para nada.
+- Uma `Content-Security-Policy` fechada que abre exceção só para
+  `tile.openstreetmap.org` e `tiles.openseamap.org` (em `img-src` para a página
+  e em `connect-src` para o service worker), mais `blob:` para a carta raster
+  que você carrega do seu próprio aparelho.
+- Cache longo nos arquivos com hash, e revalidação sempre no `sw.js`.
+
+Em qualquer outro host estático, publique a pasta `dist` e repita esses dois
+cabeçalhos. Sem eles o app abre, mas fica sem GPS e sem sinalização.
 
 ### Funciona sem rede
 
@@ -69,13 +70,6 @@ desenhando no mar. Dá para instalar na tela de início (Android e iPhone) pelo
 Versão nova só entra quando o app é fechado e aberto de novo: trocar os
 arquivos debaixo de uma navegação em andamento seria pior que ficar um dia
 atrasado.
-
-### Publicar em outro lugar
-
-`npm run chart:build` gera `chart-plotter/dist` com caminhos relativos — serve
-em qualquer host estático, em qualquer subpasta. Se for para um domínio só
-dele, repita ali os dois cabeçalhos acima; sem eles o GPS e os mosaicos não
-funcionam.
 
 ### Ícones e cartão de link
 
