@@ -21,7 +21,7 @@
       <div class="topbar">
         <div class="brand">
           <strong><span class="full">Chart Plotter — Rio Grande</span><span class="short">Rio Grande</span></strong>
-          <span id="chart-source">Esboço — não é carta oficial</span>
+          <span id="chart-source">Base de referência — não é carta náutica</span>
         </div>
         <div class="spacer"></div>
         <button class="btn" id="btn-palette" title="Dia / crepúsculo / noite">☀︎ Dia</button>
@@ -60,26 +60,35 @@
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
         <h1 id="disclaimer-title">Antes de usar</h1>
         <div class="warnbox">
-          <strong>Este aplicativo não é auxílio à navegação.</strong> A carta que
-          vem embutida é um <strong>esboço georreferenciado</strong> da barra e do
-          porto do Rio Grande — feito para dar contexto ao plotter, não para
-          navegar. Profundidades, sinalização e contornos são aproximados.
+          <strong>Este aplicativo não é auxílio à navegação.</strong> A base que
+          vem embutida tem linha de costa real, mas <strong>não tem sondagens,
+          nem boias, nem os limites do canal dragado</strong> — não é carta
+          náutica e não substitui uma.
         </div>
+        <h2>O que está embutido, e de onde vem</h2>
+        <ul>
+          <li><b>Linha de costa, ilhas e lagoas</b> — GSHHS full resolution (World Vector Shoreline, ~1:250.000). Precisão de centenas de metros; não reflete obras recentes.</li>
+          <li><b>Ponto de espera do prático ZP-19</b> — 32°14'31"S 051°56'34"W, da NPCP-CPRS. É a única coordenada oficial do conjunto.</li>
+          <li><b>Farol da Barra do Rio Grande</b> — posição e característica de fonte secundária, a confirmar na Lista de Faróis.</li>
+          <li><b>Molhes da Barra</b> — traçado <b>reconstruído</b> a partir da costa, do comprimento publicado e do alinhamento ao ZP-19. Aparece tracejado.</li>
+          <li><b>Sondagens, boias, canal dragado, cais e fundeadouros</b> — ausentes, porque não há fonte pública utilizável.</li>
+        </ul>
         <h2>Para navegar de verdade</h2>
         <ul>
-          <li>Use as cartas náuticas oficiais da DHN/CHM — <b>2101</b> (Porto do Rio Grande, 1:25.000), <b>2110</b> (proximidades, 1:50.000) e <b>2102</b>.</li>
-          <li>Confira a Lista de Faróis e os Avisos aos Navegantes antes de cada saída.</li>
-          <li>Cumpra as normas da Capitania dos Portos do RS (NPCP-CPRS), inclusive praticagem obrigatória.</li>
-          <li>Carregue aqui a carta raster oficial (Camadas → Carta raster) e navegue por cima dela, não pelo esboço.</li>
+          <li>Cartas oficiais da DHN/CHM — <b>2101</b> (Porto do Rio Grande, 1:25.000), <b>2110</b> (proximidades, 1:50.000) e <b>2102</b>.</li>
+          <li>Lista de Faróis e Avisos aos Navegantes, conferidos antes de cada saída.</li>
+          <li>Normas da Capitania dos Portos do RS (NPCP-CPRS), inclusive praticagem obrigatória.</li>
+          <li>Carregue aqui a carta raster oficial (Camadas → Carta raster) e navegue por cima dela.</li>
         </ul>
         <h2>O que o app faz bem</h2>
         <p>
-          Traçar e conferir rotas, medir rumo e distância, acompanhar posição por
-          GPS, gravar derrota, exportar GPX e disparar alarmes de fora-de-derrota,
-          chegada e fundeio.
+          Traçar e conferir rotas, medir rumo e distância, acompanhar posição
+          por GPS, gravar derrota, exportar GPX e disparar alarmes de
+          fora-de-derrota, chegada e fundeio. A camada do OpenSeaMap vem ligada
+          e traz a sinalização levantada pela comunidade quando há internet.
         </p>
         <div class="actions">
-          <button class="btn" id="disclaimer-help">Como carregar a carta oficial</button>
+          <button class="btn" id="disclaimer-help">Ver fontes e precisão</button>
           <button class="btn on" id="disclaimer-ok">Entendi, continuar</button>
         </div>
       </div>

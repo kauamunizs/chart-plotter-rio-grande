@@ -6,9 +6,9 @@ exporta GPX e dispara alarmes de fora-de-derrota, chegada e fundeio.
 
 > ## ⚠ Não é auxílio à navegação
 >
-> A carta que vem embutida é um **esboço georreferenciado** — feita para dar
-> contexto ao plotter, não para navegar. Contornos, profundidades e sinalização
-> são **aproximados**.
+> A base que vem embutida tem **linha de costa real**, mas **não tem sondagens,
+> nem boias, nem os limites do canal dragado**. Não é carta náutica e não
+> substitui uma.
 >
 > Para navegar, use as cartas oficiais da DHN/CHM — **2101** (Porto do Rio
 > Grande, 1:25.000), **2110** (Proximidades do Porto do Rio Grande, 1:50.000) e
@@ -44,10 +44,13 @@ Abrir direto pelo `file://` não funciona — módulos ES exigem um servidor.
   visão noturna).
 - Grade de latitude e longitude, barra de escala e escala aproximada (1:N).
 - Áreas de profundidade com **profundidade de segurança** configurável e
-  **correção de maré** aplicada às sondas.
+  **correção de maré** — a base embutida não tem sondas, então isso vale para o
+  dado que você importar.
 - Sinalização com símbolos IALA (Região B, que é a do Brasil): laterais,
   cardinais, perigo isolado, águas seguras, faroletes e farol — com a **luz
-  piscando no ritmo** e o rótulo da característica.
+  piscando no ritmo** e o rótulo da característica. A base embutida só traz os
+  dois sinais com posição publicada; o resto vem da camada do OpenSeaMap ou da
+  carta que você carregar.
 
 **Navegação**
 - Waypoints e rotas: clicar para traçar, arrastar para mover, inserir na perna
@@ -90,23 +93,48 @@ Abrir direto pelo `file://` não funciona — módulos ES exigem um servidor.
 
 ## De onde vem o dado da carta
 
-O esboço é montado num referencial métrico local com origem na barra
-(`src/data/riogrande.js`), ancorado no que há de público:
+A regra é simples: **só entra o que tem procedência**, e cada feição carrega a
+fonte e a precisão, mostradas no painel *Fontes e precisão*. O que não pôde ser
+levantado ficou **ausente**, em vez de aparecer inventado.
 
-- **ponto de espera do prático ZP-19** — 32°14'31"S 051°56'34"W (WGS-84),
-  conforme a NPCP-CPRS, carta 2110. É a única coordenada **oficial** do
-  conjunto;
-- **Farol da Barra do Rio Grande** — 32°07'04"S 052°04'37"W, de fonte pública,
-  com a característica da luz **não confirmada**;
-- profundidades de projeto do canal — 18 m no externo, 16 m no interno;
-- vão entre as cabeças dos molhes ≈ 725 m; molhe Leste ≈ 4.220 m e molhe Oeste
-  ≈ 3.200 m; eixo do canal em 129°/309°.
+| Camada | Fonte | Precisão |
+| --- | --- | --- |
+| Linha de costa, ilhas, lagoas | GSHHG/GSHHS *full resolution* (Wessel & Smith, 1996), base World Vector Shoreline ~1:250.000, domínio público | centenas de metros; não inclui obras posteriores ao levantamento |
+| Ponto de espera do prático ZP-19 | NPCP-CPRS, carta 2110 — 32°14'31"S 051°56'34"W (WGS-84) | coordenada oficial publicada |
+| Farol da Barra do Rio Grande | compêndio público de faróis — 32°07'04"S 052°04'37"W, Oc(6) W 21s, 30 M | fonte secundária; confirme na Lista de Faróis |
+| Molhes da Barra | reconstrução: raiz na linha de costa + comprimento publicado (Leste ≈ 4.220 m, Oeste ≈ 3.160–3.200 m) + alinhamento da embocadura ao ZP-19 | traçado aproximado, desenhado tracejado e rotulado na própria carta |
+| Sondagens, boias do canal, limites dragados, cais, fundeadouros | **ausentes** | não há fonte pública utilizável |
 
-Todo o resto — linha de costa, margens do estuário, isóbatas, boias, cais e
-fundeadouros — é **aproximação**. Cada sinal carrega um campo `fonte` que o app
-mostra na ficha, para nunca se confundir esboço com dado levantado.
+A reconstrução dos molhes tem uma confirmação parcial: o afastamento entre os
+dois traçados sai em ≈ 770 m, perto dos 725 m publicados entre as cabeças — o
+que dá confiança no **rumo**, não em **onde cada molhe termina**, já que não
+está documentado de onde parte a medida publicada. Trate as cabeças com
+centenas de metros de incerteza.
 
-Para trocar o esboço por dado de verdade, substitua a coleção GeoJSON de
+### Sinalização real, quando há internet
+
+A camada do **OpenSeaMap** vem ligada por padrão: é a sinalização náutica
+levantada pela comunidade (dados do OpenStreetMap), e é o que existe de boias e
+faroletes aqui. Também não é oficial.
+
+### Números publicados do porto
+
+Canal interno com calado operacional de 15 m (profundidade ≈ 16,5 m), canal
+externo ≈ 18 m, navios de até 366 m de comprimento, praticagem obrigatória.
+São números de divulgação, não levantamento — profundidade muda com dragagem e
+assoreamento.
+
+### Regerar a linha de costa
+
+O arquivo `src/data/coastline.js` é gerado, não editado à mão:
+
+```bash
+pip install numpy
+pip download --no-deps -d /tmp/gshhs basemap-data-hires
+python3 tools/gerar-costa.py /tmp/gshhs/basemap_data_hires-*.whl
+```
+
+Para trocar a base por dado levantado, substitua a coleção GeoJSON de
 `src/data/riogrande.js` ou carregue um GeoJSON pelo painel Camadas.
 
 ## Estrutura
@@ -114,11 +142,12 @@ Para trocar o esboço por dado de verdade, substitua a coleção GeoJSON de
 ```
 src/
   core/     geodésia e projeção, câmera, estado e persistência
-  data/     carta esquemática do Rio Grande e sinalização náutica
+  data/     linha de costa (gerada), feições com fonte e sinalização
   render/   carta, sinalização, embarcação, rotas, HUD, camadas externas
   nav/      rotas, cálculos de navegação, alarmes, GPS e simulador
   io/       GPX e GeoJSON
   ui/       montagem do app e painéis
+tools/      geração da linha de costa a partir do GSHHS
 ```
 
 Sem framework e sem dependências — o desenho todo é canvas 2D.

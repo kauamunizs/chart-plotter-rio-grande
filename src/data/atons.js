@@ -1,157 +1,45 @@
 /**
- * Sinalização náutica da barra e do canal de acesso do Rio Grande.
+ * Sinalização náutica.
  *
- * ⚠ Salvo onde o campo `fonte` diz o contrário, POSIÇÕES E CARACTERÍSTICAS
- * SÃO ESQUEMÁTICAS — servem pra dar sentido de navegação ao plotter, não pra
- * identificar sinal no mar. A verdade está na Lista de Faróis e nos Avisos aos
- * Navegantes da DHN/CHM, e nas cartas 2101/2110.
+ * Só entra sinal com posição publicada. As boias do canal de acesso, os
+ * faroletes das cabeças dos molhes e os sinais internos do porto NÃO estão
+ * aqui: a posição e a característica deles vivem na Lista de Faróis e nas
+ * cartas 2101/2110 da DHN/CHM, que não são redistribuíveis daqui. Inventá-los
+ * seria pior que não tê-los.
  *
- * O Brasil segue a Região B da IALA: quem ENTRA (rumo ≈ 309° na barra) deixa
- * os sinais VERMELHOS por BORESTE e os VERDES por BOMBORDO.
+ * Para ver a sinalização levantada pela comunidade, ligue a camada do
+ * OpenSeaMap (Camadas → mosaicos online). Para a oficial, carregue a carta
+ * raster da DHN.
+ *
+ * O Brasil segue a Região B da IALA: quem entra deixa os sinais VERMELHOS por
+ * boreste e os VERDES por bombordo.
  */
 
-import { axisPoint, localPoint } from './riogrande.js'
+import { REFERENCES } from './riogrande.js'
 
-/**
- * @typedef {{
- *   color: 'R'|'G'|'W'|'Y',
- *   pattern: string,
- *   period: number,
- *   range?: number,
- * }} Light
- */
-
-/** Distância lateral dos sinais ao eixo do canal, por trecho. */
-const OUT = 230
-const IN = 170
-
-/** Pares laterais do canal externo pro interno, de fora pra dentro. */
-const CHANNEL_PAIRS = [
-  { s: 8600, off: OUT, n: 1 },
-  { s: 6600, off: OUT, n: 2 },
-  { s: 4600, off: OUT, n: 3 },
-  { s: 2600, off: OUT, n: 4 },
-  { s: 900, off: IN, n: 5 },
-]
-
-const lateralPair = ({ s, off, n }) => [
-  {
-    id: `RG-${n * 2}`,
-    name: `Boia nº ${n * 2}`,
-    type: 'lateral-starboard',
-    p: axisPoint(s, off),
-    light: { color: 'R', pattern: 'Fl', period: 4, range: 5 },
-    topmark: 'cone',
-    fonte: 'esquemático',
-  },
-  {
-    id: `RG-${n * 2 - 1}`,
-    name: `Boia nº ${n * 2 - 1}`,
-    type: 'lateral-port',
-    p: axisPoint(s, -off),
-    light: { color: 'G', pattern: 'Fl', period: 4, range: 5 },
-    topmark: 'can',
-    fonte: 'esquemático',
-  },
-]
+/** @typedef {{ color: 'R'|'G'|'W'|'Y', pattern: string, period: number, range?: number }} Light */
 
 /** @type {Array<Object>} */
 export const ATONS = [
   {
-    id: 'RG-REC',
-    name: 'Boia de recalada RG',
-    type: 'safe-water',
-    p: axisPoint(10900, 0),
-    light: { color: 'W', pattern: 'Mo(A)', period: 6, range: 6 },
-    topmark: 'sphere',
-    fonte: 'esquemático',
-    note: 'Sinal de águas seguras: deixa-se por qualquer bordo.',
-  },
-
-  ...CHANNEL_PAIRS.flatMap(lateralPair),
-
-  {
-    id: 'ML-CAB',
-    name: 'Farolete do Molhe Leste',
-    type: 'beacon-starboard',
-    p: axisPoint(0, 362),
-    light: { color: 'R', pattern: 'Fl', period: 6, range: 8 },
-    fonte: 'esquemático',
-    note: 'Cabeça do Molhe Leste (nº 4040 na Lista de Faróis). Confira a característica na publicação oficial.',
-  },
-  {
-    id: 'MO-CAB',
-    name: 'Farolete do Molhe Oeste',
-    type: 'beacon-port',
-    p: axisPoint(-1020, -362),
-    light: { color: 'G', pattern: 'Fl', period: 6, range: 8 },
-    fonte: 'esquemático',
-    note: 'Cabeça do Molhe Oeste (nº 4044 na Lista de Faróis). Confira a característica na publicação oficial.',
-  },
-
-  {
     id: 'FAROL-BARRA',
     name: 'Farol da Barra do Rio Grande',
     type: 'lighthouse',
-    p: { lat: -32.11778, lon: -52.07694 },
-    light: { color: 'W', pattern: 'Fl', period: 5, range: 15 },
-    fonte: 'posição de fonte pública — característica não confirmada',
-    note: 'Característica da luz não confirmada. Consulte a Lista de Faróis (DHN).',
+    p: { lat: REFERENCES.farolBarra.lat, lon: REFERENCES.farolBarra.lon },
+    light: { color: 'W', pattern: 'Oc(6)', period: 21, range: 30 },
+    fonte: 'compêndio público de faróis — fonte secundária',
+    note:
+      'Posição 32°07\'04"S 052°04\'37"W e característica Oc(6) W 21s, alcance 30 M, ' +
+      'em São José do Norte. Não é dado oficial: confirme na Lista de Faróis da DHN ' +
+      'antes de usar para identificação.',
   },
-
   {
     id: 'ZP-19',
     name: 'Ponto de espera do prático (ZP-19)',
     type: 'pilot',
-    p: { lat: -32 - 14 / 60 - 31 / 3600, lon: -(51 + 56 / 60 + 34 / 3600) },
-    fonte: 'oficial — NPCP-CPRS, carta 2110',
-    note: '32°14\'31"S 051°56\'34"W (WGS-84). Embarque de prático obrigatório.',
-  },
-
-  ...[
-    { n: 7, e: -3800, north: 5100 },
-    { n: 9, e: -3930, north: 6700 },
-    { n: 11, e: -4420, north: 8300 },
-    { n: 13, e: -5460, north: 9800 },
-    { n: 15, e: -6420, north: 12000 },
-    { n: 17, e: -6480, north: 14200 },
-  ].flatMap(({ n, e, north }) => [
-    {
-      id: `RG-${n}`,
-      name: `Boia nº ${n}`,
-      type: 'lateral-port',
-      p: localPoint(e - 150, north),
-      light: { color: 'G', pattern: 'Fl', period: 4, range: 4 },
-      topmark: 'can',
-      fonte: 'esquemático',
-    },
-    {
-      id: `RG-${n + 1}`,
-      name: `Boia nº ${n + 1}`,
-      type: 'lateral-starboard',
-      p: localPoint(e + 150, north),
-      light: { color: 'R', pattern: 'Fl', period: 4, range: 4 },
-      topmark: 'cone',
-      fonte: 'esquemático',
-    },
-  ]),
-
-  {
-    id: 'PERIGO-1',
-    name: 'Perigo isolado (indicativo)',
-    type: 'isolated-danger',
-    p: localPoint(-5200, 11400),
-    light: { color: 'W', pattern: 'Fl(2)', period: 10, range: 4 },
-    topmark: 'two-spheres',
-    fonte: 'esquemático',
-  },
-  {
-    id: 'CARD-N',
-    name: 'Cardinal Norte (indicativo)',
-    type: 'cardinal-north',
-    p: localPoint(-8300, 19400),
-    light: { color: 'W', pattern: 'Q', period: 1, range: 5 },
-    fonte: 'esquemático',
+    p: { lat: REFERENCES.zp19.lat, lon: REFERENCES.zp19.lon },
+    fonte: 'NPCP-CPRS, carta 2110 — oficial',
+    note: '32°14\'31"S 051°56\'34"W (WGS-84). Praticagem obrigatória no Porto do Rio Grande.',
   },
 ]
 
@@ -167,11 +55,34 @@ export const ATONS = [
 export function lightSequence(light) {
   const p = light.period || 4
   const rest = (used) => Math.max(0.2, p - used)
+  // Grupo de n lampejos: n acesos e n-1 apagados curtos, e o eclipse longo
+  // fecha o período.
+  const group = (n, on, off) => {
+    const seq = []
+    for (let i = 0; i < n; i++) {
+      seq.push({ on: true, dur: on })
+      seq.push({ on: false, dur: i === n - 1 ? rest(n * on + (n - 1) * off) : off })
+    }
+    return seq
+  }
   switch (light.pattern) {
     case 'Iso':
       return [{ on: true, dur: p / 2 }, { on: false, dur: p / 2 }]
     case 'Oc':
       return [{ on: true, dur: rest(1) }, { on: false, dur: 1 }]
+    // Oclusões em grupo: fica aceso quase o tempo todo e apaga n vezes.
+    case 'Oc(2)':
+    case 'Oc(3)':
+    case 'Oc(4)':
+    case 'Oc(6)': {
+      const n = Number(light.pattern.match(/\d+/)[0])
+      const seq = []
+      for (let i = 0; i < n; i++) {
+        seq.push({ on: false, dur: 1 })
+        seq.push({ on: true, dur: i === n - 1 ? rest(2 * n - 1) : 1 })
+      }
+      return seq
+    }
     case 'LFl':
       return [{ on: true, dur: 2 }, { on: false, dur: rest(2) }]
     case 'Q':
@@ -179,21 +90,9 @@ export function lightSequence(light) {
     case 'VQ':
       return [{ on: true, dur: 0.15 }, { on: false, dur: 0.45 }]
     case 'Fl(2)':
-      return [
-        { on: true, dur: 0.4 },
-        { on: false, dur: 0.9 },
-        { on: true, dur: 0.4 },
-        { on: false, dur: rest(1.7) },
-      ]
+      return group(2, 0.4, 0.9)
     case 'Fl(3)':
-      return [
-        { on: true, dur: 0.4 },
-        { on: false, dur: 0.8 },
-        { on: true, dur: 0.4 },
-        { on: false, dur: 0.8 },
-        { on: true, dur: 0.4 },
-        { on: false, dur: rest(2.8) },
-      ]
+      return group(3, 0.4, 0.8)
     case 'Mo(A)':
       return [
         { on: true, dur: 0.35 },
@@ -222,7 +121,7 @@ export function isLightOn(light, seconds) {
   return false
 }
 
-/** Rótulo do ritmo como aparece na carta: "Fl R 4s 5M". */
+/** Rótulo do ritmo como aparece na carta: "Oc(6) W 21s 30M". */
 export function lightLabel(light) {
   if (!light) return ''
   const parts = [light.pattern]

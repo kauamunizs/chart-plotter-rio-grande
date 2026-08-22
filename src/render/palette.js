@@ -10,6 +10,9 @@
 
 const DAY = {
   name: 'Dia',
+  /** Água sem sondagem conhecida — cinza-azulado neutro, de propósito: não
+   *  é a cor de "águas profundas" da carta. */
+  noData: '#d7e5ed',
   deep: '#ffffff',
   depths: [
     { max: 2, color: '#5aa9d6' },
@@ -61,6 +64,7 @@ const DAY = {
 const DUSK = {
   ...DAY,
   name: 'Crepúsculo',
+  noData: '#1f2b34',
   deep: '#22303c',
   depths: [
     { max: 2, color: '#1d4f6d' },
@@ -111,6 +115,7 @@ const DUSK = {
 const NIGHT = {
   ...DAY,
   name: 'Noite',
+  noData: '#150a0a',
   deep: '#0a0505',
   depths: [
     { max: 2, color: '#3a1010' },

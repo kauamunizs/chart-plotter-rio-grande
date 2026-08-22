@@ -44,7 +44,7 @@ import {
 } from '../nav/route.js'
 import { downloadText, fromGpx, toGpx } from '../io/gpx.js'
 import { boundsToPoints, geoJsonBounds, normalizeGeoJson } from '../io/geojson.js'
-import { atonPanel, helpPanel, layersPanel, routesPanel, settingsPanel } from './panels.js'
+import { atonPanel, helpPanel, layersPanel, routesPanel, settingsPanel, sourcesPanel } from './panels.js'
 
 const PALETTE_ORDER = ['dia', 'crepusculo', 'noite']
 
@@ -137,7 +137,7 @@ export class App {
 
     if (s.layers.osm) this.tiles.osm.draw(ctx, viewport, 1)
     else {
-      ctx.fillStyle = palette.deep
+      ctx.fillStyle = palette.noData
       ctx.fillRect(0, 0, viewport.width, viewport.height)
     }
 
@@ -189,7 +189,7 @@ export class App {
 
     drawScaleBar(ctx, viewport, palette)
     drawNorthArrow(ctx, viewport, palette)
-    if (!s.layers.osm) drawWatermark(ctx, viewport, palette, 'ESBOÇO — NÃO USE PARA NAVEGAÇÃO')
+    if (!s.layers.osm) drawWatermark(ctx, viewport, palette, 'BASE DE REFERÊNCIA — NÃO É CARTA NÁUTICA')
 
     this.renderDataBar()
     this.renderReadout()
@@ -523,7 +523,7 @@ export class App {
       this.store.settings.disclaimerAccepted = true
       this.store.commit()
       dialog.hidden = true
-      this.openPanel('ajuda')
+      this.openPanel('fontes')
     })
     this.updateToolStates()
   }
@@ -947,6 +947,7 @@ export class App {
       rotas: () => routesPanel(this),
       ajustes: () => settingsPanel(this),
       ajuda: () => helpPanel(),
+      fontes: () => sourcesPanel(),
       sinal: () => (this.selectedAton ? atonPanel(this, this.selectedAton) : helpPanel()),
     }
     const built = (builders[name] || builders.ajuda)()

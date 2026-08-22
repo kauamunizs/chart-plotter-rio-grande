@@ -9,6 +9,7 @@ import { TILE_SOURCES } from '../render/overlay.js'
 import { formatBearing, formatDistance, formatDuration, formatPosition } from '../core/geo.js'
 import { routeDistance, routeDuration, routeLegs } from '../nav/route.js'
 import { lightLabel } from '../data/atons.js'
+import { DATA_SOURCES, PORT_FACTS } from '../data/riogrande.js'
 import { summarize } from '../io/geojson.js'
 import { toKnots } from '../nav/navigator.js'
 
@@ -38,10 +39,14 @@ export function layersPanel(app) {
   const raster = app.store.raster
   const html = `
     <div class="group">
-      <h3>Carta embutida</h3>
-      ${checkbox('showDepthShading', 'Áreas de profundidade', s.showDepthShading, 'Tons de azul por faixa de sonda (indicativos)')}
+      <h3>Base embutida</h3>
+      <p class="hint">
+        Linha de costa real (GSHHS ~1:250.000). <b>Sem sondagens e sem
+        sinalização do canal</b> — veja Fontes e precisão.
+      </p>
+      ${checkbox('showDepthShading', 'Áreas de profundidade', s.showDepthShading, 'Só desenha se você importar dado com sondas')}
       ${checkbox('showPlaces', 'Topônimos', s.showPlaces)}
-      ${checkbox('showLights', 'Luzes piscando', s.showLights, 'Ritmo animado dos faroletes e boias')}
+      ${checkbox('showLights', 'Luzes piscando', s.showLights, 'Ritmo animado dos sinais com característica conhecida')}
       ${checkbox('showGraticule', 'Grade de lat/long', s.showGraticule)}
       ${checkbox('showLegLabels', 'Rumo e distância nas pernas', s.showLegLabels)}
     </div>
@@ -96,7 +101,7 @@ export function layersPanel(app) {
       <h3>Mosaicos online</h3>
       <p class="hint">Precisam de internet. Ficam por baixo da carta embutida.</p>
       ${checkbox('layers.osm', TILE_SOURCES.osm.label, s.layers.osm)}
-      ${checkbox('layers.seamark', TILE_SOURCES.seamark.label, s.layers.seamark, 'Sinalização náutica colaborativa — também não é oficial')}
+      ${checkbox('layers.seamark', TILE_SOURCES.seamark.label, s.layers.seamark, 'Sinalização levantada pela comunidade — é o que há de boias aqui, mas não é oficial')}
     </div>`
 
   return {
@@ -354,10 +359,12 @@ export function settingsPanel(app) {
     <div class="group">
       <h3>Sobre</h3>
       <div class="warnbox">
-        A carta embutida é um <strong>esboço</strong>. Para navegar, use as cartas
-        oficiais 2101, 2102 e 2110 da DHN/CHM e os Avisos aos Navegantes.
+        A base embutida é linha de costa de referência, <strong>sem sondagens e
+        sem sinalização do canal</strong>. Para navegar, use as cartas oficiais
+        2101, 2102 e 2110 da DHN/CHM e os Avisos aos Navegantes.
       </div>
       <div class="chips" style="margin-top:10px">
+        <button class="chip" data-act="sources">Fontes e precisão</button>
         <button class="chip" data-act="help">Ajuda e atalhos</button>
         <button class="chip" data-act="reset">Restaurar padrões</button>
       </div>
@@ -375,6 +382,7 @@ export function settingsPanel(app) {
           case 'src-sim': app.setPositionSource('sim'); break
           case 'src-off': app.setPositionSource('off'); break
           case 'sim-here': app.moveSimHere(); break
+          case 'sources': app.openPanel('fontes'); break
           case 'help': app.openPanel('ajuda'); break
           case 'reset': app.resetAll(); break
         }
@@ -420,12 +428,12 @@ export function atonPanel(app, aton) {
       </div>
       ${aton.note ? `<p class="hint">${esc(aton.note)}</p>` : ''}
       ${
-        aton.fonte !== 'oficial — NPCP-CPRS, carta 2110'
-          ? `<div class="warnbox" style="margin-top:10px">
-              <strong>Não identifique este sinal por aqui.</strong> Posição e
-              característica vieram do esboço. Confirme na carta oficial e na
-              Lista de Faróis.</div>`
-          : ''
+        /oficial/.test(aton.fonte) && !/secundária/.test(aton.fonte)
+          ? ''
+          : `<div class="warnbox" style="margin-top:10px">
+              <strong>Não identifique este sinal só por aqui.</strong> A posição
+              e a característica vêm de fonte secundária. Confirme na Lista de
+              Faróis da DHN e na carta oficial.</div>`
       }
       <div class="chips" style="margin-top:12px">
         <button class="chip" data-act="center">Centrar</button>
@@ -465,6 +473,55 @@ const TYPE_LABELS = {
   special: 'Sinal especial',
 }
 const typeLabel = (t) => TYPE_LABELS[t] || t
+
+/* ================================================================== *
+ * Fontes e precisão
+ * ================================================================== */
+
+export function sourcesPanel() {
+  const html = `
+    <div class="group">
+      <div class="warnbox">
+        <strong>Esta base não é carta náutica.</strong> Ela existe para dar
+        contexto ao plotter. O que não tinha fonte utilizável ficou de fora —
+        sondagens, boias do canal, limites dragados, cais e fundeadouros
+        <strong>não estão aqui</strong>. Para navegar: carta oficial da DHN/CHM
+        em dia, Lista de Faróis e Avisos aos Navegantes.
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>De onde vem cada camada</h3>
+      <div class="list">
+        ${DATA_SOURCES.map(
+          (d) => `
+          <div class="item"><div class="grow">
+            <b>${esc(d.camada)}</b>
+            <small>${esc(d.fonte)}</small>
+            <small>${esc(d.autoria)} · ${esc(d.precisao)}</small>
+          </div></div>`
+        ).join('')}
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Dados publicados do porto</h3>
+      <div class="list">
+        ${PORT_FACTS.map(
+          (f) => `
+          <div class="item"><div class="grow">
+            <b>${esc(f.value)}</b>
+            <small>${esc(f.label)} · ${esc(f.fonte)}</small>
+          </div></div>`
+        ).join('')}
+      </div>
+      <p class="hint">
+        Números de divulgação, não levantamento hidrográfico. Profundidade
+        muda com dragagem e assoreamento — confirme no aviso vigente.
+      </p>
+    </div>`
+  return { title: 'Fontes e precisão', html, wire() {} }
+}
 
 /* ================================================================== *
  * Ajuda
@@ -514,10 +571,11 @@ export function helpPanel() {
     <div class="group">
       <h3>O que é e o que não é</h3>
       <div class="warnbox">
-        Este app é um plotter: ele traça, mede, acompanha e alarma. A carta que
-        vem junto é um <strong>esboço</strong> — não tem valor de carta náutica.
-        Navegação real exige carta oficial da DHN/CHM em dia, Avisos aos
-        Navegantes e o cumprimento das normas da Capitania dos Portos do RS.
+        Este app é um plotter: ele traça, mede, acompanha e alarma. A base que
+        vem junto é linha de costa de referência — <strong>sem sondagens, sem
+        boias e sem canal dragado</strong>, e não tem valor de carta náutica.
+        Navegação real exige carta oficial da DHN/CHM em dia, Lista de Faróis,
+        Avisos aos Navegantes e as normas da Capitania dos Portos do RS.
       </div>
     </div>`
   return { title: 'Ajuda', html, wire() {} }

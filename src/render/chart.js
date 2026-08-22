@@ -53,8 +53,9 @@ function byKind(data, kind) {
 export function drawChart(ctx, viewport, palette, data, options = {}) {
   const { safetyDepth = 3, tideOffset = 0, showDepthShading = true } = options
 
-  // Fundo: água funda.
-  ctx.fillStyle = palette.deep
+  // Fundo: água sem sondagem. Só vira azul de profundidade onde houver
+  // polígono de sonda — a base embutida não tem nenhum.
+  ctx.fillStyle = palette.noData
   ctx.fillRect(0, 0, viewport.width, viewport.height)
 
   if (showDepthShading) {
@@ -142,7 +143,7 @@ export function drawChart(ctx, viewport, palette, data, options = {}) {
     anchorGlyph(ctx, viewport, f, palette)
   }
 
-  // Molhes e cais.
+  // Molhes levantados (só aparecem se vierem de dado importado).
   for (const f of byKind(data, 'mole')) {
     linePath(ctx, viewport, f.geometry.coordinates)
     ctx.lineCap = 'round'
@@ -155,6 +156,31 @@ export function drawChart(ctx, viewport, palette, data, options = {}) {
     ctx.stroke()
   }
 
+  // Molhes reconstruídos: tracejado, pra nunca passarem por levantamento.
+  for (const f of byKind(data, 'mole-approx')) {
+    linePath(ctx, viewport, f.geometry.coordinates)
+    ctx.lineCap = 'butt'
+    ctx.strokeStyle = palette.mole
+    ctx.lineWidth = Math.max(2.5, viewport.metersToPixels(45))
+    ctx.setLineDash([14, 7])
+    ctx.globalAlpha = 0.75
+    ctx.stroke()
+    ctx.globalAlpha = 1
+    ctx.setLineDash([])
+    if (viewport.zoom >= 12) lineCaption(ctx, viewport, palette, f, 'traçado aproximado')
+  }
+
+  // Linhas de referência entre pontos conhecidos — nunca são derrota.
+  for (const f of byKind(data, 'reference-line')) {
+    linePath(ctx, viewport, f.geometry.coordinates)
+    ctx.strokeStyle = palette.textWater
+    ctx.lineWidth = 1
+    ctx.setLineDash([2, 7])
+    ctx.stroke()
+    ctx.setLineDash([])
+    if (viewport.zoom >= 11) lineCaption(ctx, viewport, palette, f, f.properties.precisao)
+  }
+
   for (const f of byKind(data, 'berth')) {
     linePath(ctx, viewport, f.geometry.coordinates)
     ctx.strokeStyle = palette.berth
@@ -165,6 +191,28 @@ export function drawChart(ctx, viewport, palette, data, options = {}) {
 }
 
 /** Hachura diagonal dentro do recorte atual. */
+/** Legenda escrita ao longo de uma linha, no meio dela. */
+function lineCaption(ctx, viewport, palette, feature, caption) {
+  const coords = feature.geometry.coordinates
+  const mid = Math.floor(coords.length / 2)
+  const a = viewport.toScreen({ lat: coords[mid - 1][1], lon: coords[mid - 1][0] })
+  const b = viewport.toScreen({ lat: coords[mid][1], lon: coords[mid][0] })
+  let θ = Math.atan2(b.y - a.y, b.x - a.x)
+  if (θ > Math.PI / 2 || θ < -Math.PI / 2) θ += Math.PI
+  ctx.save()
+  ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2)
+  ctx.rotate(θ)
+  ctx.font = '9px ui-sans-serif, system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'bottom'
+  ctx.lineWidth = 3
+  ctx.strokeStyle = palette.textHalo
+  ctx.strokeText(caption, 0, -5)
+  ctx.fillStyle = palette.danger
+  ctx.fillText(caption, 0, -5)
+  ctx.restore()
+}
+
 function hatch(ctx, viewport, color, spacing) {
   ctx.strokeStyle = color
   ctx.lineWidth = 1

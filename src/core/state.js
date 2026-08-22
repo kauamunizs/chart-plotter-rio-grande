@@ -30,7 +30,9 @@ export const DEFAULT_SETTINGS = {
   tideOffset: 0,
   cogVectorMinutes: 6,
   vessel: { name: 'Minha embarcação', loa: 12, beam: 4, draft: 1.8 },
-  layers: { osm: false, seamark: false, geojson: true, raster: true },
+  // A camada do OpenSeaMap vem ligada: é a sinalização real disponível.
+  // Precisa de internet; sem rede ela simplesmente não aparece.
+  layers: { osm: false, seamark: true, geojson: true, raster: true },
   alarms: {
     xteAlarm: true,
     xteLimit: 50,

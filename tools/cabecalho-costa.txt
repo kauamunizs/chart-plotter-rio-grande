@@ -1,0 +1,21 @@
+/**
+ * Linha de costa real da região do Rio Grande (RS).
+ *
+ * Origem: GSHHG/GSHHS — Global Self-consistent, Hierarchical, High-resolution
+ * Geography Database, resolução "full" (Wessel & Smith, 1996), domínio público,
+ * obtida do pacote `basemap-data-hires` no PyPI. A base do GSHHS nessa
+ * resolução é a World Vector Shoreline, escala 1:250.000: a precisão posicional
+ * é da ordem de algumas centenas de metros, e o dado NÃO reflete obras recentes
+ * (os molhes não estão aqui) nem mudanças de linha de costa.
+ *
+ * Recorte: longitude −53,20 a −51,20 e latitude −33,00 a −31,20, cortado no
+ * retângulo — por isso alguns anéis fecham pela borda da caixa.
+ *
+ * Nível 1 = terra (continente e ilhas). Nível 2 = lagoas fechadas. A Lagoa dos
+ * Patos não está entre as lagoas: por ser aberta ao mar, o GSHHS a trata como
+ * oceano, e ela aparece como reentrância do contorno do continente.
+ *
+ * Arquivo gerado, não editado à mão.
+ */
+
+
